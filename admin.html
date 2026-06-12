@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+Smart Parking Slot Booking And Management System
+</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#2563eb">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+  background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+  font-family:'Segoe UI',sans-serif;
+  min-height:100vh;
+}
+
+.card{
+  border-radius:16px;
+  border:none;
+  box-shadow:0 4px 18px rgba(0,0,0,0.08);
+}
+
+.table{
+  vertical-align:middle;
+}
+
+.reply-box{
+  resize:none;
+}
+
+.badge-status{
+  font-size:13px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container py-4">
+
+<h2 class="mb-4 fw-bold">
+🚘 Admin Dashboard
+</h2>
+
+<!-- ================= STATS ================= -->
+
+<div class="row g-3 mb-4">
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Total Revenue</small>
+<h4 id="totalRevenue">₹0</h4>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Today Revenue</small>
+<h4 id="todayRevenue">₹0</h4>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Active</small>
+<h4 id="adminActive">0</h4>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Completed</small>
+<h4 id="adminCompleted">0</h4>
+</div>
+</div>
+
+</div>
+
+<!-- ================= SLOT STATS ================= -->
+
+<div class="row g-3 mb-4">
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Total Slots</small>
+<h4 id="adminTotalSlots">0</h4>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Occupied</small>
+<h4 id="adminOccupied">0</h4>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Available</small>
+<h4 id="adminFree">0</h4>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card p-3">
+<small>Occupancy</small>
+<h4 id="adminOccupancy">0%</h4>
+</div>
+</div>
+
+</div>
+
+<!-- ================= CHART ================= -->
+
+<div class="card p-4 mb-4">
+
+<h5 class="mb-3">
+📈 Revenue Trend
+</h5>
+
+<canvas id="revenueChart"></canvas>
+
+</div>
+
+<!-- ================= TOP PARKINGS ================= -->
+
+<div class="card p-4 mb-4">
+
+<h5 class="mb-3">
+🏆 Top Parkings
+</h5>
+
+<div id="leaderboard"></div>
+
+</div>
+
+<!-- ================= BOOKINGS ================= -->
+
+<div class="card p-4 mb-4">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<h5 class="mb-0">
+📄 Bookings
+</h5>
+
+<select id="filterStatus" class="form-select w-auto">
+<option value="all">All</option>
+<option value="active">Active</option>
+<option value="used">Completed</option>
+</select>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table table-hover">
+
+<thead class="table-light">
+
+<tr>
+<th>User</th>
+<th>Location</th>
+<th>Status</th>
+<th>Vehicle</th>
+<th>Amount</th>
+</tr>
+
+</thead>
+
+<tbody id="bookingTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- ================= LIVE VEHICLES ================= -->
+
+<div class="card p-4 mb-4">
+
+<h5 class="mb-4">
+🚘 Vehicles Currently Inside
+</h5>
+
+<div class="table-responsive">
+
+<table class="table table-hover">
+
+<thead class="table-light">
+
+<tr>
+
+<th>User</th>
+<th>Vehicle</th>
+<th>Plate</th>
+<th>Location</th>
+<th>Entry Time</th>
+<th>Duration</th>
+<th>Exit Time</th>
+<th>Payment</th>
+
+</tr>
+
+</thead>
+
+<tbody id="liveVehicleTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- ================= COMPLAINTS ================= -->
+
+<div class="card p-4">
+
+<h5 class="mb-4">
+⚠ User Complaints
+</h5>
+
+<div id="adminComplaints"></div>
+
+</div>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script src="app.js"></script>
+
+<script>
+
+// ================= AUTH =================
+
+firebase.auth().onAuthStateChanged(async(user)=>{
+
+if(!user){
+
+alert("Login required ❗");
+
+window.location.href = "login.html";
+
+return;
+
+}
+
+const doc =
+await db.collection("users")
+.doc(user.uid)
+.get();
+
+if(!doc.exists || doc.data().role !== "admin"){
+
+alert("Access denied ❌");
+
+window.location.href = "dashboard.html";
+
+return;
+
+}
+
+console.log("Admin verified ✅");
+
+loadDashboard();
+
+loadAdminComplaints();
+loadLiveVehicles();
+});
+
+// ================= GLOBAL =================
+
+let allBookings = [];
+
+let chart;
+
+// ================= LOAD DASHBOARD =================
+
+function loadDashboard(){
+
+// BOOKINGS
+
+db.collection("bookings")
+.onSnapshot(snapshot=>{
+
+allBookings = [];
+
+snapshot.forEach(doc=>{
+
+allBookings.push(doc.data());
+
+});
+
+renderBookings();
+
+});
+
+// SLOT STATS
+
+db.collection("parking_slots")
+.onSnapshot(snapshot=>{
+
+let total = 0;
+let occupied = 0;
+
+snapshot.forEach(doc=>{
+
+const d = doc.data();
+
+total += d.totalSlots || 0;
+
+occupied += d.occupiedSlots || 0;
+
+});
+
+document.getElementById("adminTotalSlots").innerText =
+total;
+
+document.getElementById("adminOccupied").innerText =
+occupied;
+
+document.getElementById("adminFree").innerText =
+total - occupied;
+
+document.getElementById("adminOccupancy").innerText =
+total
+? Math.round((occupied/total)*100) + "%"
+: "0%";
+
+});
+
+}
+
+// ================= RENDER BOOKINGS =================
+
+async function renderBookings(){
+
+const table =
+document.getElementById("bookingTable");
+
+table.innerHTML = "";
+
+let totalRevenue = 0;
+let todayRevenue = 0;
+
+let active = 0;
+let completed = 0;
+
+let revenueByDate = {};
+let parkingRevenue = {};
+
+const today =
+new Date().toDateString();
+
+const filter =
+document.getElementById("filterStatus").value;
+
+for(const data of allBookings){
+
+if(filter !== "all" && data.status !== filter){
+continue;
+}
+
+let Amount =
+Number(data.Amount || data.price || 0);
+
+totalRevenue += Amount;
+
+if(data.status === "active"){
+active++;
+}
+
+if(data.status === "used"){
+completed++;
+}
+
+let createdDate =
+data.createdAt?.toDate();
+
+if(createdDate){
+
+if(createdDate.toDateString() === today){
+todayRevenue += Amount;
+}
+
+const label =
+createdDate.toLocaleDateString();
+
+revenueByDate[label] =
+(revenueByDate[label] || 0) + Amount;
+
+}
+
+// leaderboard
+
+let location =
+data.location || "Parking";
+
+parkingRevenue[location] =
+(parkingRevenue[location] || 0) + Amount;
+
+// user name
+
+let userName = "User";
+
+if(data.userId){
+
+try{
+
+const userDoc =
+await db.collection("users")
+.doc(data.userId)
+.get();
+
+if(userDoc.exists){
+
+userName =
+userDoc.data().name || "User";
+
+}
+
+}catch(err){
+
+console.log(err);
+
+}
+
+}
+
+table.innerHTML += `
+
+<tr>
+
+<td>${userName}</td>
+
+<td>${data.location || "N/A"}</td>
+
+<td>
+
+<span class="badge badge-status
+${data.status === "active"
+? "bg-success"
+: "bg-secondary"}">
+
+${data.status || "N/A"}
+
+</span>
+
+</td>
+
+<td>
+${data.vehicle || "N/A"}
+</td>
+
+<td>
+₹${Amount}
+</td>
+
+</tr>
+
+`;
+
+}
+
+// UI UPDATE
+
+document.getElementById("totalRevenue").innerText =
+"₹" + totalRevenue;
+
+document.getElementById("todayRevenue").innerText =
+"₹" + todayRevenue;
+
+document.getElementById("adminActive").innerText =
+active;
+
+document.getElementById("adminCompleted").innerText =
+completed;
+
+// chart
+
+buildChart(revenueByDate);
+
+// leaderboard
+
+const board =
+document.getElementById("leaderboard");
+
+board.innerHTML = "";
+
+Object.entries(parkingRevenue)
+.sort((a,b)=>b[1]-a[1])
+.slice(0,5)
+.forEach((item,index)=>{
+
+board.innerHTML += `
+
+<div class="d-flex justify-content-between border-bottom py-2">
+
+<span>
+${index+1}. ${item[0]}
+</span>
+
+<strong>
+₹${item[1]}
+</strong>
+
+</div>
+
+`;
+
+});
+
+}
+
+// ================= CHART =================
+
+function buildChart(data){
+
+const ctx =
+document.getElementById("revenueChart");
+
+if(chart){
+chart.destroy();
+}
+
+chart = new Chart(ctx, {
+
+type:'line',
+
+data:{
+
+labels:Object.keys(data),
+
+datasets:[{
+
+data:Object.values(data),
+
+borderColor:'#2563eb',
+
+fill:true
+
+}]
+
+}
+
+});
+
+}
+
+// ================= ADMIN COMPLAINTS =================
+
+function loadAdminComplaints(){
+
+const container =
+document.getElementById("adminComplaints");
+
+db.collection("complaints")
+.orderBy("time","desc")
+.onSnapshot(async(snapshot)=>{
+
+container.innerHTML = "";
+
+if(snapshot.empty){
+
+container.innerHTML =
+"<p>No complaints found</p>";
+
+return;
+
+}
+
+for(const doc of snapshot.docs){
+
+const data = doc.data();
+
+let bookingLocation = "Parking";
+
+try{
+
+const bookingDoc =
+await db.collection("bookings")
+.doc(data.bookingId)
+.get();
+
+if(bookingDoc.exists){
+
+bookingLocation =
+bookingDoc.data().location || "Parking";
+
+}
+
+}catch(err){
+
+console.log(err);
+
+}
+
+container.innerHTML += `
+
+<div class="border rounded p-3 mb-4">
+
+<h6 class="fw-bold">
+📍 ${bookingLocation}
+</h6>
+
+<p class="mb-1">
+<b>User:</b> ${data.userEmail}
+</p>
+
+<p class="mb-2">
+<b>Complaint:</b><br>
+${data.text}
+</p>
+
+${data.ownerReply ? `
+
+<div class="alert alert-primary py-2">
+
+<b>Owner Reply:</b><br>
+
+${data.ownerReply}
+
+</div>
+
+` : ""}
+
+${data.adminReply ? `
+
+<div class="alert alert-success py-2">
+
+<b>Admin Reply:</b><br>
+
+${data.adminReply}
+
+</div>
+
+` : ""}
+
+<textarea
+id="adminReply-${doc.id}"
+class="form-control reply-box mb-2"
+rows="3"
+placeholder="Reply as admin..."></textarea>
+
+<button
+class="btn btn-success"
+onclick="replyAsAdmin('${doc.id}')">
+
+Reply
+
+</button>
+
+</div>
+
+`;
+
+}
+
+});
+
+}
+
+// ================= ADMIN REPLY =================
+
+function replyAsAdmin(id){
+
+const text =
+document.getElementById(`adminReply-${id}`)
+.value
+.trim();
+
+if(!text){
+
+alert("Enter reply ❗");
+
+return;
+
+}
+
+db.collection("complaints")
+.doc(id)
+.update({
+
+adminReply: text,
+
+status: "resolved"
+
+})
+
+.then(()=>{
+
+alert("Reply sent ✅");
+
+});
+
+}
+
+async function loadLiveVehicles(){
+
+const table =
+document.getElementById("liveVehicleTable");
+
+db.collection("bookings")
+.where("entryStatus", "==", "inside")
+.onSnapshot(async(snapshot)=>{
+
+table.innerHTML = "";
+
+if(snapshot.empty){
+
+table.innerHTML = `
+<tr>
+<td colspan="7" class="text-center">
+No vehicles currently parked
+</td>
+</tr>
+`;
+
+return;
+
+}
+
+for(const doc of snapshot.docs){
+
+const data = doc.data();
+
+let userName = "User";
+
+if(data.userId){
+
+try{
+
+const userDoc =
+await db.collection("users")
+.doc(data.userId)
+.get();
+
+if(userDoc.exists){
+
+userName =
+userDoc.data().name || "User";
+
+}
+
+}catch(err){
+
+console.log(err);
+
+}
+
+}
+
+let duration = "0 mins";
+
+let exitText = "Inside Parking";
+
+if(data.entryTime){
+
+const entry =
+data.entryTime.toDate();
+
+// ===============================
+// IF VEHICLE EXITED
+// ===============================
+
+if(data.exitTime){
+
+const exit =
+data.exitTime.toDate();
+
+const diff =
+Math.floor((exit - entry)/(1000*60));
+
+if(diff < 60){
+
+duration = diff + " mins";
+
+}else{
+
+duration =
+Math.floor(diff/60) + " hr " +
+(diff%60) + " mins";
+
+}
+
+exitText =
+exit.toLocaleString();
+
+}else{
+
+// ===============================
+// LIVE RUNNING DURATION
+// ===============================
+
+const now =
+new Date();
+
+const diff =
+Math.floor((now - entry)/(1000*60));
+
+if(diff < 60){
+
+duration = diff + " mins";
+
+}else{
+
+duration =
+Math.floor(diff/60) + " hr " +
+(diff%60) + " mins";
+
+}
+
+}
+
+}
+
+table.innerHTML += `
+
+<tr>
+
+<td>
+${userName}
+</td>
+
+<td>
+${data.vehicle || "N/A"}
+</td>
+
+<td>
+${data.plateNumber || "N/A"}
+</td>
+
+<td>
+${data.location || "N/A"}
+</td>
+
+<td>
+${data.entryTime
+? data.entryTime.toDate().toLocaleString()
+: "N/A"}
+</td>
+
+<td>
+
+<span class="badge bg-warning text-dark">
+
+${duration}
+
+</span>
+
+</td>
+
+<td>
+
+${exitText}
+
+</td>
+
+<td>
+
+<span class="badge
+${data.paymentCollected
+? "bg-success"
+: "bg-danger"}">
+
+${data.paymentCollected
+? "PAID"
+: "PENDING"}
+
+</span>
+
+</td>
+
+</tr>
+
+`;
+
+}
+
+});
+
+}
+
+// ================= FILTER =================
+
+document.getElementById("filterStatus")
+.addEventListener("change", renderBookings);
+
+</script>
+
+</body>
+</html>

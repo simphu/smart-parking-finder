@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Smart Parking Slot Booking And Management System</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background: linear-gradient(135deg, #0d6efd, #4dabf7);
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Main Card */
+.card{
+    border-radius: 20px;
+    background: rgba(255,255,255,0.96);
+    border: none;
+}
+
+/* Inputs */
+.form-control{
+    height: 48px;
+    border-radius: 10px;
+    border: 1px solid #dbe4ff;
+}
+
+/* Button */
+.btn-primary{
+    height: 50px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 17px;
+}
+
+/* Labels */
+label{
+    font-weight: 600;
+    color: #222;
+}
+
+/* Responsive */
+@media(max-width:768px){
+
+    label{
+        margin-bottom:8px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-5 mb-5" style="max-width: 950px;">
+
+<h2 class="text-center text-white mb-4">
+➕ Add Parking
+</h2>
+
+<div class="card p-4 shadow-lg">
+
+<!-- Owner Name -->
+<div class="mb-3 row align-items-center">
+
+<label class="col-md-3">
+Owner Name
+</label>
+
+<div class="col-md-9">
+
+<input
+id="ownerName"
+class="form-control"
+type="text"
+placeholder="Enter owner name"
+required>
+
+</div>
+
+</div>
+
+<!-- Phone -->
+<div class="mb-3 row align-items-center">
+
+<label class="col-md-3">
+Phone Number
+</label>
+
+<div class="col-md-9">
+
+<input
+id="phone"
+class="form-control"
+type="tel"
+maxlength="10"
+placeholder="Enter 10 digit number"
+required>
+
+<small class="text-muted">
+Only numbers allowed
+</small>
+
+</div>
+
+</div>
+
+<!-- Location -->
+<div class="mb-3 row align-items-center">
+
+<label class="col-md-3">
+Location
+</label>
+
+<div class="col-md-9">
+
+<input
+id="location"
+class="form-control"
+type="text"
+placeholder="Example: Whitefield"
+required>
+
+</div>
+
+</div>
+
+<!-- Address -->
+<div class="mb-3 row align-items-center">
+
+<label class="col-md-3">
+Full Address
+</label>
+
+<div class="col-md-9">
+
+<input
+id="address"
+class="form-control"
+type="text"
+placeholder="Enter full address"
+required>
+
+</div>
+
+</div>
+
+<!-- Slots -->
+<div class="mb-4 row align-items-center">
+
+<label class="col-md-3">
+Total Slots
+</label>
+
+<div class="col-md-9">
+
+<input
+id="totalSlots"
+class="form-control"
+type="number"
+min="1"
+placeholder="Enter total slots"
+required>
+
+</div>
+
+</div>
+
+<hr class="mb-4">
+
+<h5 class="mb-4">
+Vehicle Pricing
+</h5>
+
+<!-- Bike -->
+<div class="mb-3 row align-items-center">
+
+<label class="col-md-3">
+Bike Price
+</label>
+
+<div class="col-md-9">
+
+<input
+id="bikePrice"
+class="form-control"
+type="number"
+min="1"
+placeholder="Bike price per hour"
+required>
+
+<small class="text-muted">
+Example: ₹20/hr
+</small>
+
+</div>
+
+</div>
+
+<!-- Car -->
+<div class="mb-4 row align-items-center">
+
+<label class="col-md-3">
+Car Price
+</label>
+
+<div class="col-md-9">
+
+<input
+id="carPrice"
+class="form-control"
+type="number"
+min="1"
+placeholder="Car price per hour"
+required>
+
+<small class="text-muted">
+Example: ₹50/hr
+</small>
+
+</div>
+
+</div>
+
+<!-- Button -->
+<button
+class="btn btn-primary w-100"
+onclick="addParking()">
+
+Add Parking
+
+</button>
+
+</div>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script src="app.js"></script>
+
+<script>
+
+// ================= PHONE VALIDATION =================
+
+const phoneInput = document.getElementById("phone");
+
+phoneInput.addEventListener("input", () => {
+
+    // remove alphabets/symbols
+    phoneInput.value =
+    phoneInput.value.replace(/\D/g, '');
+
+    // max 10 digits
+    if(phoneInput.value.length > 10){
+
+        phoneInput.value =
+        phoneInput.value.slice(0,10);
+
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>

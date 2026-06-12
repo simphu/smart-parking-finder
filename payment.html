@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+Smart Parking Payment
+</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+body{
+background: linear-gradient(135deg,#0d6efd,#4dabf7);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+font-family:'Segoe UI',sans-serif;
+}
+
+.payment-card{
+background:white;
+width:100%;
+max-width:500px;
+border-radius:20px;
+padding:30px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.amount-box{
+background:#f1f5ff;
+padding:20px;
+border-radius:15px;
+text-align:center;
+margin-bottom:25px;
+}
+
+.big-amount{
+font-size:35px;
+font-weight:bold;
+color:#0d6efd;
+}
+
+.qr-box{
+display:flex;
+justify-content:center;
+margin-top:20px;
+margin-bottom:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="payment-card">
+
+<h2 class="text-center mb-4">
+💳 Parking Payment
+</h2>
+
+<div class="amount-box">
+
+<p class="mb-2">
+Total Amount
+</p>
+
+<div class="big-amount" id="amountText">
+₹0
+</div>
+
+</div>
+
+<!-- PAYMENT TABS -->
+
+<ul class="nav nav-pills mb-4">
+
+<li class="nav-item">
+<button class="nav-link active"
+data-bs-toggle="pill"
+data-bs-target="#cardTab">
+Card
+</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link"
+data-bs-toggle="pill"
+data-bs-target="#upiTab">
+UPI
+</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link"
+data-bs-toggle="pill"
+data-bs-target="#cashTab">
+Cash
+</button>
+</li>
+
+</ul>
+
+<div class="tab-content">
+
+<!-- ================= CARD ================= -->
+
+<div class="tab-pane fade show active"
+id="cardTab">
+
+<input
+type="text"
+id="cardName"
+class="form-control mb-3"
+placeholder="Card Holder Name">
+
+<input
+type="text"
+id="cardNumber"
+class="form-control mb-3"
+placeholder="Card Number">
+
+<div class="row">
+
+<div class="col-6">
+
+<input
+type="text"
+id="expiry"
+class="form-control"
+placeholder="MM/YY">
+
+</div>
+
+<div class="col-6">
+
+<input
+type="password"
+id="cvv"
+class="form-control"
+placeholder="CVV">
+
+</div>
+
+</div>
+
+<button
+class="btn btn-primary w-100 mt-4"
+onclick="payByCard()">
+
+Pay Now
+
+</button>
+
+</div>
+
+<!-- ================= UPI ================= -->
+
+<div class="tab-pane fade"
+id="upiTab">
+
+<div class="qr-box">
+
+<div id="upiQR"></div>
+
+</div>
+
+<p class="text-center">
+
+Scan using GPay / PhonePe / Paytm
+
+</p>
+
+<button
+class="btn btn-success w-100 mt-3"
+onclick="fakeUpiSuccess()">
+
+I Have Paid
+
+</button>
+
+</div>
+
+<!-- ================= CASH ================= -->
+
+<div class="tab-pane fade"
+id="cashTab">
+
+<div class="alert alert-warning">
+
+Watchman will collect cash manually.
+
+</div>
+
+<button
+class="btn btn-dark w-100"
+onclick="cashCollected()">
+
+Mark Cash Collected
+
+</button>
+
+</div>
+
+</div>
+
+<div id="paymentMessage"
+class="mt-4 text-center"></div>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script src="app.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+// ================= GET BOOKING =================
+
+const params =
+new URLSearchParams(window.location.search);
+
+const bookingId =
+params.get("id");
+
+let bookingData = null;
+
+// ================= LOAD BOOKING =================
+
+async function loadPayment(){
+
+const doc =
+await db.collection("bookings")
+.doc(bookingId)
+.get();
+
+if(!doc.exists){
+
+alert("Invalid booking");
+
+return;
+}
+
+bookingData =
+doc.data();
+
+const amount =
+bookingData.finalAmount ||
+bookingData.price ||
+0;
+
+document.getElementById("amountText")
+.innerText =
+"₹" + amount;
+
+// ================= GENERATE DYNAMIC UPI QR =================
+
+new QRCode(
+document.getElementById("upiQR"),
+{
+text:
+`upi://pay?pn=SmartParking&am=${amount}&cu=INR`,
+width:200,
+height:200
+});
+
+}
+
+loadPayment();
+
+// ================= CARD PAYMENT =================
+
+async function payByCard(){
+
+const card =
+document.getElementById("cardNumber").value;
+
+const cvv =
+document.getElementById("cvv").value;
+
+// FAKE VALIDATION
+
+if(card.length < 12){
+
+showMessage("Invalid card ❌","danger");
+
+return;
+}
+
+if(cvv.length < 3){
+
+showMessage("Invalid CVV ❌","danger");
+
+return;
+}
+
+// SUCCESS
+
+await paymentSuccess("Card");
+
+}
+
+// ================= UPI PAYMENT =================
+
+async function fakeUpiSuccess(){
+
+await paymentSuccess("UPI");
+
+}
+
+// ================= CASH PAYMENT =================
+
+async function cashCollected(){
+
+await paymentSuccess("Cash");
+
+}
+
+// ================= PAYMENT SUCCESS =================
+
+async function paymentSuccess(method){
+
+// ================= UPDATE BOOKING =================
+
+await db.collection("bookings")
+.doc(bookingId)
+.update({
+
+paymentCollected: true,
+
+paymentMethod: method,
+
+status: "used",
+
+exitTime: new Date(),
+
+entryStatus: "exited"
+
+});
+
+// ================= FREE PARKING SLOT =================
+
+const parkingDoc =
+await db.collection("parking_slots")
+.doc(bookingData.parkingId)
+.get();
+
+if(parkingDoc.exists){
+
+const parking =
+parkingDoc.data();
+
+await db.collection("parking_slots")
+.doc(bookingData.parkingId)
+.update({
+
+occupiedSlots:
+Math.max((parking.occupiedSlots || 1) - 1,0),
+
+availableSlots:
+(parking.availableSlots || 0) + 1
+
+});
+
+}
+
+// ================= SUCCESS MESSAGE =================
+
+showMessage(
+`Payment Successful via ${method} ✅`,
+"success"
+);
+
+// ================= REDIRECT =================
+
+setTimeout(()=>{
+
+window.location.href =
+"my-bookings.html";
+
+},2000);
+
+}
+
+// ================= MESSAGE =================
+
+function showMessage(msg,type){
+
+document.getElementById("paymentMessage")
+.innerHTML = `
+
+<div class="alert alert-${type}">
+${msg}
+</div>
+
+`;
+
+}
+
+</script>
+
+</body>
+
+</html>

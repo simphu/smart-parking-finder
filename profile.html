@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Profile</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background: linear-gradient(135deg, #0d6efd, #4dabf7);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Card */
+.profile-card{
+    width: 360px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+/* Avatar */
+.profile-img{
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid #0d6efd;
+    margin-bottom: 10px;
+}
+
+/* Name */
+.profile-name{
+    font-weight: 600;
+    font-size: 18px;
+}
+
+/* Email */
+.profile-email{
+    font-size: 13px;
+    color: #6c757d;
+    margin-bottom: 15px;
+}
+
+/* Buttons */
+.btn-save{
+    background: linear-gradient(45deg, #0d6efd, #4dabf7);
+    color: white;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.btn-save:hover{
+    transform: scale(1.03);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="profile-card">
+
+<h4 class="mb-3">👤 My Profile</h4>
+
+<!-- Avatar -->
+<img id="profileImage" class="profile-img">
+
+<!-- Name + Email -->
+<div id="displayName" class="profile-name">User</div>
+<div id="userEmail" class="profile-email">user@email.com</div>
+
+<!-- Name Input -->
+<input type="text" id="name" class="form-control mb-3" placeholder="Update Name">
+
+<!-- Save -->
+<button class="btn btn-save w-100 mb-2" onclick="updateProfile()">
+    Save Changes
+</button>
+<button class="btn btn-danger w-100 mb-2" onclick="logoutUser()">
+Logout
+</button>
+
+<!-- Back -->
+<a href="dashboard.html" class="btn btn-secondary w-100">
+    Back
+</a>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script src="app.js"></script>
+
+<script>
+firebase.auth().onAuthStateChanged((user) => {
+  if(user){
+    loadProfile();
+  }
+});
+</script>
+
+</body>
+
+</html>

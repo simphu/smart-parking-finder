@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+body{
+    background: linear-gradient(135deg, #0d6efd, #4dabf7);
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Glass cards */
+.card{
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.9);
+    transition: 0.3s;
+}
+.card:hover{
+    transform: translateY(-5px);
+}
+
+/* Highlight recommendation */
+.highlight-card {
+    border: 2px solid #00ffcc;
+    box-shadow: 0 0 25px rgba(0,255,204,0.4);
+}
+
+/* Premium buttons */
+.btn-premium {
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 500;
+    transition: 0.3s;
+    border: none;
+}
+
+.btn-blue {
+    background: linear-gradient(45deg, #0d6efd, #4dabf7);
+    color: white;
+}
+
+.btn-green {
+    background: linear-gradient(45deg, #28a745, #51cf66);
+    color: white;
+}
+
+.btn-premium:hover {
+    transform: scale(1.05);
+}
+
+/* Stats */
+.stats-box h5{
+    margin-bottom: 5px;
+}
+/* Navbar */
+.custom-navbar {
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Logo */
+.logo-box {
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.brand-text {
+    font-weight: 600;
+    font-size: 18px;
+    color: white;
+}
+
+/* Profile button */
+.profile-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: white;
+}
+
+/* Icons */
+.nav-icon {
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  transition: 0.3s;
+}
+
+/* GRID FIX */
+#recommendedSlot .row {
+  justify-content: center;
+}
+
+/* CARD DESIGN */
+.parking-card {
+  border-radius: 12px;
+  border: 1px solid #eaeaea;
+  transition: 0.25s;
+  background: #ffffff;
+}
+
+.parking-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+/* TITLE */
+.parking-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* SUB TEXT */
+.parking-sub {
+  font-size: 13px;
+  color: #6c757d;
+}
+
+/* PRICE + SLOTS */
+.parking-meta {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* BUTTON */
+.btn-book {
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+.btn-book:hover {
+  background: #218838;
+}
+
+.stat-box {
+  background: rgba(255,255,255,0.15);
+  padding: 15px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.stat-title {
+  font-size: 13px;
+  color: #dbeafe;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 NAVBAR -->
+<nav class="navbar custom-navbar px-4 py-3">
+
+  <div class="d-flex align-items-center gap-2">
+    <span class="brand-text">Smart Parking</span>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+
+    <!-- Notification -->
+    <div class="nav-icon">🔔</div>
+
+    <!-- Profile -->
+    <div class="dropdown">
+      <button class="profile-btn dropdown-toggle" data-bs-toggle="dropdown">
+  👤 <span id="navUserName">User</span>
+</button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="profile.html">My Profile</a></li>
+        <li><button class="dropdown-item text-danger" onclick="logoutUser()">Logout</button></li>
+      </ul>
+    </div>
+
+  </div>
+
+</nav>
+
+<div class="container mt-5">
+
+<!-- Welcome -->
+<h3 id="welcomeText" class="text-center text-white mb-2">
+👋 Welcome
+</h3>
+
+<p class="text-center text-light mb-4">
+<p id="liveStatsText">Loading...</p>
+</p>
+
+<!-- ================= USER SECTION ================= -->
+<div id="userSection" style="display:none">
+
+<!-- 🚀 RECOMMENDATION -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card p-4 shadow highlight-card">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="mb-1">Recommended Parking</h5>
+      <p id="liveStatsText" class="text-muted mb-0">
+        Loading availability...
+      </p>
+    </div>
+
+    <button class="btn btn-primary" onclick="recommendSlotUser()">
+      Find Best Slot
+    </button>
+  </div>
+
+  <div id="recommendedSlot"></div>
+
+</div>
+  </div>
+</div>
+
+<!-- 📊 STATS -->
+<div class="row text-center mt-4 mb-5" id="statsSection">
+
+  <div class="col-md-4">
+    <div class="stat-box">
+      <div class="stat-title">Available</div>
+      <div id="statAvailable" class="stat-value">--</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-box">
+      <div class="stat-title">Nearest</div>
+      <div id="statNearest" class="stat-value">--</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-box">
+      <div class="stat-title">Avg Price</div>
+      <div id="statPrice" class="stat-value">--</div>
+    </div>
+  </div>
+
+`</div>
+
+<div class="row g-4">
+
+<!-- 🔍 Find Parking -->
+<div class="col-md-6">
+<div class="card p-4 shadow text-center">
+
+<h5 class="mb-3">🔍 Find Parking</h5>
+<p class="text-muted">Search parking manually</p>
+
+<a href="search-parking.html" class="btn-premium btn-green w-100">
+Find Parking
+</a>
+
+</div>
+</div>
+
+<!-- 📄 My Bookings -->
+<div class="col-md-6">
+<div class="card p-4 shadow text-center">
+
+<h5 class="mb-3">📄 My Bookings</h5>
+<p class="text-muted">View your booking history</p>
+
+<a href="my-bookings.html" class="btn-premium btn-blue w-100">
+View
+</a>
+
+</div>
+</div>
+
+</div>
+
+</div>
+
+<!-- ================= OWNER SECTION ================= -->
+<div id="ownerSection" style="display:none">
+
+<div class="row g-4">
+
+<!-- Add Parking -->
+<div class="col-md-6">
+<div class="card p-4 shadow text-center">
+<h5>➕ Add Parking</h5>
+<p class="text-muted">Create new parking location</p>
+<a href="add-parking.html" class="btn-premium btn-blue w-100">Add Now</a>
+</div>
+</div>
+
+<!-- My Parking -->
+<div class="col-md-6">
+<div class="card p-4 shadow text-center">
+<h5>📍 My Parking</h5>
+<p class="text-muted">Manage your parking slots</p>
+<a href="my-parking.html" class="btn-premium btn-green w-100">View</a>
+</div>
+</div>
+
+<!-- Total Slots -->
+<div class="col-md-6">
+<div class="card p-4 shadow text-center">
+<h5>🅿 Total Slots</h5>
+<p id="ownerSlots">Loading...</p>
+</div>
+</div>
+
+<!-- Total Bookings -->
+<div class="col-md-6">
+<div class="card p-4 shadow text-center">
+<h5>📊 Total Bookings</h5>
+<p id="ownerBookings">Loading...</p>
+</div>
+</div>
+
+<!-- Revenue -->
+<div class="col-12">
+  <div class="card p-4 shadow text-center">
+
+    <h5 class="mb-3">💰 Revenue Overview</h5>
+
+    <div class="row">
+
+      <div class="col-md-3">
+        <h6 class="text-muted">Total Revenue</h6>
+        <h4 id="ownerRevenue">₹0</h4>
+      </div>
+
+      <div class="col-md-3">
+        <h6 class="text-muted">Active</h6>
+        <h4 id="ownerActive">0</h4>
+      </div>
+
+      <div class="col-md-3">
+        <h6 class="text-muted">Completed</h6>
+        <h4 id="ownerCompleted">0</h4>
+      </div>
+
+      <!-- ✅ ADD HERE -->
+      <div class="col-md-3">
+        <h6 class="text-muted">Today</h6>
+        <h4 id="ownerToday">₹0</h4>
+      </div>
+
+    </div>
+
+    <!-- SECOND ROW -->
+    <div class="row mt-3">
+
+      <!-- ✅ ADD HERE -->
+      <div class="col-md-3">
+        <h6 class="text-muted">Occupancy</h6>
+        <h4 id="ownerOccupancy">0%</h4>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+</div>
+<!-- OWNER COMPLAINTS -->
+<div class="row mt-4">
+
+<div class="col-12">
+
+<div class="card p-4 shadow">
+
+<h5 class="mb-3">
+📨 Customer Complaints
+</h5>
+
+<div id="ownerComplaintsList">
+Loading...
+</div>
+
+</div>
+
+</div>
+
+</div>
+<!-- Complaints & Reviews -->
+<div class="row g-4 mt-3">
+
+<div class="col-md-6">
+<div class="card p-4 shadow">
+<h5>📝 Complaints</h5>
+<div id="complaintsList">Loading...</div>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card p-4 shadow">
+<h5>⭐ Reviews</h5>
+<div id="reviewsList">Loading...</div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<!-- App -->
+<script src="app.js"></script>
+
+<script>
+loadDashboard();
+loadUserName();
+loadOwnerStats();
+loadComplaints();
+loadReviews();
+loadDashboardStats();
+loadNavUserName();
+loadOwnerComplaints();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
